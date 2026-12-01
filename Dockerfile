@@ -15,6 +15,8 @@ RUN npm --prefix dashboard ci --no-audit --no-fund
 
 COPY contracts contracts
 RUN npm --prefix contracts run build
+# the in-app Docs page bundles docs/**/*.md at build time
+COPY docs docs
 COPY dashboard dashboard
 RUN npm --prefix dashboard run build
 COPY agents agents
