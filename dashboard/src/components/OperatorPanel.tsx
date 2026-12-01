@@ -174,7 +174,7 @@ export function OperatorPanel({ meta, target, risk, explorer, chainId, onChanged
             <div className="agent-funds">
               {["signal", "risk", "execution", "settlement", "guardian", "treasury"].map((r) => {
                 const f = funds?.[r];
-                const low = f && ((GAS_ROLES.includes(r) && Number(f.gas) < 0.0015) || (["signal", "execution", "treasury"].includes(r) && Number(f.usdc) < 2));
+                const low = f && ((GAS_ROLES.includes(r) && Number(f.gas) < (r === "guardian" ? 0.0005 : 0.0015)) || (["signal", "execution", "treasury"].includes(r) && Number(f.usdc) < 2));
                 return (
                   <div key={r} className={low ? "low" : ""}>
                     <span className="cap">{roleLabel(t, r)}</span>
