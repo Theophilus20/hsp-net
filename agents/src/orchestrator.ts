@@ -184,7 +184,7 @@ export class Unit {
 
   summary() {
     return {
-      id: this.t.id, owner: this.t.owner, vault: this.t.vault, governor: this.t.governor, registry: this.t.registry, guardian: this.t.guardian,
+      id: this.t.id, ownerIndex: this.index, owner: this.t.owner, vault: this.t.vault, governor: this.t.governor, registry: this.t.registry, guardian: this.t.guardian,
       demo: this.t.demo, hosted: this.hosted, autopilot: this.autopilot, lowGas: this.lowGas, createdBlock: this.t.createdBlock.toString(),
       agents: Object.fromEntries(Object.entries(this.ids).map(([r, i]) => [r, { address: i.address, encPub: bytesToHex(i.enc.publicKey), stealthMeta: i.stealth.keys.metaAddress, stealthNotes: i.stealth.notes.size }])),
       state: this.state ?? null,

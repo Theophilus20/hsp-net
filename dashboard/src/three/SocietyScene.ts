@@ -142,8 +142,8 @@ export class SocietyScene {
     this.controls.dampingFactor = 0.08;
     this.controls.minPolarAngle = Math.PI * 0.28;
     this.controls.maxPolarAngle = Math.PI * 0.5;
-    this.controls.minAzimuthAngle = -0.7;
-    this.controls.maxAzimuthAngle = 0.7;
+    this.controls.minAzimuthAngle = -0.45; // ±26°: still clearly 3D, without bunching the agents at the edges
+    this.controls.maxAzimuthAngle = 0.45;
     this.controls.autoRotate = !reduced;
     this.controls.autoRotateSpeed = 0.35;
     this.renderer.domElement.style.touchAction = "pan-y"; // vertical swipes still scroll the page on mobile
@@ -513,6 +513,11 @@ export class SocietyScene {
     const dir = this.camera.position.clone().sub(this.controls.target).normalize();
     this.camera.position.copy(this.controls.target.clone().add(dir.multiplyScalar(dist)));
     this.camera.updateProjectionMatrix();
+    // name cards are fixed-size HTML: thin them out when the agents sit close together on screen
+    const halfWidthAtDist = Math.tan(fov / 2) * this.camera.aspect * dist;
+    const pxPerAgent = (w / (2 * halfWidthAtDist)) * (this.compact ? 2.25 : 3.1);
+    this.host.classList.toggle("tags-tight", pxPerAgent < 150);
+    this.host.classList.toggle("tags-tiny", pxPerAgent < 100);
     // fog follows the camera distance, so narrow screens are not fogged out
     this.scene.fog = new THREE.Fog(this.pal.fog, dist * 0.95, dist * 2.2);
   }
@@ -607,7 +612,51 @@ export class SocietyScene {
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
     this.css.render(this.scene, this.camera);
+    this.declutter(); // every frame: ~10 small boxes, positions read from the renderer (no layout thrash)
   };
+
+  private declutterTick = 0;
+  /**
+   * Name cards are HTML at fixed size; in perspective, on narrow screens or while the camera rotates,
+   * neighbours can collide. Positions come straight from CSS2DRenderer's translate() (no layout reads
+   * of animated margins), so the result is exact every frame; a nudged card glides via a CSS transition.
+   *   1. agent + contract cards: kept, nudged one or two rows down if they would overlap
+   *   2. decorative floor labels: fade out when crowded
+   */
+  private declutter() {
+    type Box = { left: number; right: number; top: number; bottom: number };
+    const base = (el: HTMLElement): Box | null => {
+      const m = /translate\(([-\d.e]+)px,\s*([-\d.e]+)px\)/.exec(el.style.transform); // the px translate (the first one is in %)
+      const w = el.offsetWidth, h = el.offsetHeight;
+      if (!m || !w || el.style.display === "none") return null;
+      const x = parseFloat(m[1]), y = parseFloat(m[2]);
+      return { left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 };
+    };
+    const placed: Box[] = [];
+    const hits = (b: Box) => placed.some((p) => b.left < p.right + 4 && b.right > p.left - 4 && b.top < p.bottom + 3 && b.bottom > p.top - 3);
+    const cards = [...this.host.querySelectorAll<HTMLElement>(".agent-tag, .mono-tag")]
+      .map((el) => ({ el, b: base(el) }))
+      .filter((c): c is { el: HTMLElement; b: Box } => !!c.b)
+      .sort((a, b) => a.b.left - b.b.left);
+    for (const { el, b } of cards) {
+      const h = b.bottom - b.top;
+      let dy = -1;
+      for (const step of [0, 1, 2]) {
+        const d = step * (h + 4);
+        if (!hits({ ...b, top: b.top + d, bottom: b.bottom + d })) { dy = d; break; }
+      }
+      el.style.marginTop = dy > 0 ? `${Math.round(dy)}px` : "";
+      el.style.opacity = dy < 0 ? "0" : "";
+      if (dy >= 0) placed.push({ ...b, top: b.top + dy, bottom: b.bottom + dy });
+    }
+    for (const el of this.host.querySelectorAll<HTMLElement>(".lane-tag")) {
+      const b = base(el);
+      if (!b) continue;
+      const crowded = hits(b);
+      el.style.opacity = crowded ? "0" : "";
+      if (!crowded) placed.push(b);
+    }
+  }
 }
 
 function fmtUsd(n: number) {

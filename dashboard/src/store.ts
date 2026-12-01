@@ -40,7 +40,7 @@ export interface Strategy { appetite: 1 | 2 | 3 | 4 | 5; stopLossPct: number; ta
 
 /** One user's stack as the server reports it (GET /api/vaults). */
 export interface VaultSummary {
-  id: number; owner: string; vault: string; governor: string; registry: string; guardian: string;
+  id: number; ownerIndex?: number; owner: string; vault: string; governor: string; registry: string; guardian: string;
   demo: boolean; hosted: boolean; autopilot: boolean; lowGas: boolean; createdBlock: string;
   agents: Record<string, { address: string; encPub: string; stealthMeta: string; stealthNotes: number }>;
   state: RiskState | null; mandates: number;

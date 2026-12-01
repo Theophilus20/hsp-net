@@ -34,7 +34,7 @@ export function StageTag({ m }: { m: Mandate }) {
   const { t } = useSettings();
   const p = progress(m);
   if (m.stage === "settled") return <span className="tag good">{t("settled")}</span>;
-  if (BAD_STAGES.includes(m.stage)) return <span className="tag stop">{t("stopped")} · {p.gate ? t(p.gate) : ""}</span>;
+  if (BAD_STAGES.includes(m.stage)) { const label = `${t("stopped")} · ${p.gate ? t(p.gate) : ""}`; return <span className="tag stop" title={label}>{label}</span>; }
   return <span className="tag live">{t(`st_${m.stage}` as TKey)}</span>;
 }
 

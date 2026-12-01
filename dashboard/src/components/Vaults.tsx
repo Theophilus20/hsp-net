@@ -11,7 +11,8 @@ const same = (a?: string | null, b?: string | null) => !!a && !!b && a.toLowerCa
 export function vaultName(t: ReturnType<typeof useSettings>["t"], v: VaultSummary | undefined, me?: string | null) {
   if (!v) return "—";
   if (v.demo) return t("vaultDemo");
-  return same(v.owner, me) ? t("vaultMine", { n: v.id }) : t("vaultOther", { n: v.id });
+  // "My vault #n" counts the connected wallet's OWN vaults (1, 2, …); the factory-wide id is not shown here
+  return same(v.owner, me) ? t("vaultMine", { n: (v.ownerIndex ?? 0) + 1 }) : t("vaultOther", { n: v.id });
 }
 
 /**

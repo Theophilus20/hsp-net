@@ -75,7 +75,7 @@ export function StrategyCard({ target, canEdit, onSaved }: { target: VaultSummar
             </div>
             {target.positions.map((p) => (
               <div className="pos-row" role="row" key={p.symbol}>
-                <span><strong>{p.symbol}</strong> <span className="muted mono">{num(p.amount, 4)} · {usd(p.valueUsd)}</span></span>
+                <span className="pos-sym"><strong>{p.symbol}</strong><span className="muted mono">{num(p.amount, 4)} · {usd(p.valueUsd)}</span></span>
                 <span className="mono">{p.entry ? `$${p.entry.toPrecision(5)}` : "—"}</span>
                 <span className="mono">${p.price.toPrecision(5)}</span>
                 <span className={`mono ${p.pnlPct === null ? "" : p.pnlPct >= 0 ? "good" : "bad"}`}>{p.pnlPct === null ? "—" : `${p.pnlPct >= 0 ? "+" : ""}${p.pnlPct.toFixed(2)}%`}</span>
