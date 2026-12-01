@@ -76,7 +76,8 @@ export function OperatorPanel({ meta, target, risk, explorer, chainId, onChanged
     for (const r of GAS_ROLES) {
       const a = funds?.[r]?.address ?? (target.agents[r]?.address as Address);
       if (!a) continue;
-      const want = parseEther(r === "guardian" ? (Number(topUpAmt) / 4).toString() : topUpAmt);
+      // Signal pays for every proposal (rejected ones too), so it gets a double share
+      const want = parseEther(r === "guardian" ? (Number(topUpAmt) / 4).toString() : r === "signal" ? (Number(topUpAmt) * 2).toString() : topUpAmt);
       if (funds && parseEther(funds[r].gas) >= want) continue;
       last = await w.sendValue(a, want);
     }
@@ -173,7 +174,7 @@ export function OperatorPanel({ meta, target, risk, explorer, chainId, onChanged
             <div className="agent-funds">
               {["signal", "risk", "execution", "settlement", "guardian", "treasury"].map((r) => {
                 const f = funds?.[r];
-                const low = f && ((GAS_ROLES.includes(r) && Number(f.gas) < 0.0004) || (["signal", "execution", "treasury"].includes(r) && Number(f.usdc) < 2));
+                const low = f && ((GAS_ROLES.includes(r) && Number(f.gas) < 0.0015) || (["signal", "execution", "treasury"].includes(r) && Number(f.usdc) < 2));
                 return (
                   <div key={r} className={low ? "low" : ""}>
                     <span className="cap">{roleLabel(t, r)}</span>

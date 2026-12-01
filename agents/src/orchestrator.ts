@@ -761,7 +761,7 @@ export class Society {
     if (!u.hosted || (!force && Date.now() - u.gasCheckedAt < 30_000)) return u.lowGas;
     u.gasCheckedAt = Date.now();
     const { pc, dep } = this.shared;
-    const min = parseEther(process.env.AGENT_MIN_GAS ?? (this.network === "local" ? "0.01" : "0.0004"));
+    const min = parseEther(process.env.AGENT_MIN_GAS ?? (this.network === "local" ? "0.01" : "0.0015"));
     const bals = await Promise.all(["signal", "risk", "execution", "settlement"].map((r) => pc.getBalance({ address: u.ids[r].address })));
     // HSP fees are paid in USDC: Signal pays the Risk fee, Execution the Settlement fee, Treasury the bounty
     const fees = await Promise.all(["signal", "execution", "treasury"].map((r) =>
