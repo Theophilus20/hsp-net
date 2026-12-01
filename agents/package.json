@@ -1,0 +1,32 @@
+{
+  "name": "@hspnet/agents",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "demo": "tsx src/index.ts --scenario full",
+    "auditor": "tsx src/tools/auditor.ts",
+    "bench": "tsx src/tools/bench.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/**/*.test.ts",
+    "transfer-ownership": "tsx src/tools/transferOwnership.ts",
+    "e2e:users": "tsx src/tools/multiuser.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "@noble/curves": "^1.6.0",
+    "@noble/hashes": "^1.5.0",
+    "circomlibjs": "^0.1.7",
+    "dotenv": "^16.4.5",
+    "snarkjs": "^0.7.5",
+    "viem": "^2.21.0",
+    "ws": "^8.18.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "@types/ws": "^8.5.12",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

@@ -1,0 +1,22 @@
+node_modules/
+**/node_modules/
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+circuits/build/*.r1cs
+circuits/build/*.sym
+circuits/build/*_js/
+circuits/build/*.ptau
+circuits/build/*_0000.zkey
+dashboard/dist/
+.env
+*.log
+agents/.data/
+deployments/local.json
+deployments/*.partial.json
+
+# local editor / assistant tooling
+.claude/
+
+# personal notes
+DEMO.md

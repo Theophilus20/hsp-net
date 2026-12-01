@@ -1,0 +1,16 @@
+{
+  "name": "hspnet",
+  "private": true,
+  "description": "HSP-Net: a shielded agent economy on HashKey Chain (HSP payments, ZK policy proofs, stealth payees, auditor view keys)",
+  "scripts": {
+    "setup": "npm --prefix contracts install && npm --prefix agents install && npm --prefix dashboard install && npm --prefix circuits install",
+    "build": "npm --prefix contracts run build && npm --prefix dashboard run build",
+    "build:circuit": "bash circuits/build.sh",
+    "start": "npm --prefix agents start",
+    "demo": "npm --prefix agents run demo",
+    "auditor": "npm --prefix agents run auditor",
+    "bench": "npm --prefix agents run bench",
+    "dashboard:dev": "npm --prefix dashboard run dev",
+    "test": "npm --prefix contracts test && npm --prefix agents test"
+  }
+}

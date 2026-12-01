@@ -1,0 +1,71 @@
+{
+  "network": "hskTestnet",
+  "chainId": 133,
+  "deployedAt": "2026-11-30T17:31:00.837Z",
+  "block": "36436280",
+  "contracts": {
+    "registry": "0xe319ffddfCAd28c7E0189737ac1f11aa2Af3f9B8",
+    "governor": "0x7485c5fD3a40967b7f8bC9B35C0278E292880fBc",
+    "vault": "0xF3CC7dDfC58557D064c066863faA74e0336E5F2e",
+    "announcer": "0x8397d425931F47dC3EFaB31506B65dc1c44D1578",
+    "verifier": "0xDf4AF0178C499d53B39a34012Fe1d5199e548A8F",
+    "router": "0x2a556C2A858691E1F762a6C673512c0E164D7cCC",
+    "poseidonT3": "0xb4160a34a71419fC78c41350c4be06950d3AB2f5",
+    "poseidonT6": "0x96B82EE95391E94521F00b04685E1099Bd87F4ba"
+  },
+  "tokens": {
+    "USDC": {
+      "address": "0x27667Ff2C69f335F940BD08c2ddDe8214FC3a3f6",
+      "decimals": 6,
+      "symbol": "USDC"
+    },
+    "WHSK": {
+      "address": "0x7Ae0e6C237f46DE2a409b0aa9727943e494bc9E7",
+      "decimals": 18,
+      "symbol": "WHSK"
+    },
+    "WETH": {
+      "address": "0x4Dd0D7336E3341BB9F235FcD32DED54C97b05341",
+      "decimals": 18,
+      "symbol": "WETH"
+    },
+    "WBTC": {
+      "address": "0x0A2B07Aa211030583C7A697341947A11391BbEe6",
+      "decimals": 8,
+      "symbol": "WBTC"
+    }
+  },
+  "agents": {
+    "signal": "0x613030E05aff554cA2271Ec0EE19b9Aa8d6e46c4",
+    "risk": "0x6276a2d42f64D938F8e500e8FA7a78d533B470BB",
+    "execution": "0x3cA0765D3311b63e90F82BE827aE19963c3cad2c",
+    "settlement": "0x9C4B42e06f7062Bb3092c03495D8B1BA514B8042",
+    "auditor": "0x10F30Bae57104aF94Aa88ed06a36CbeF551D6Eb5",
+    "guardian": "0x56A56Aa0706ebea1a347CC7247b756FC5C406B96",
+    "treasury": "0x2D116D67182F64f2aA9d89959F5F8eb9cD7D7513",
+    "noise": "0x94a4dbBb19884b3FCA6F20f512fC2Fa56cc6c2BB"
+  },
+  "policyRoot": "14481776256055588840381795906552134959510671245772493842322311534753174284989",
+  "policyEntries": [
+    {
+      "symbol": "USDC",
+      "token": "0x27667Ff2C69f335F940BD08c2ddDe8214FC3a3f6",
+      "cap": "40000000000"
+    },
+    {
+      "symbol": "WHSK",
+      "token": "0x7Ae0e6C237f46DE2a409b0aa9727943e494bc9E7",
+      "cap": "150000000000000000000000"
+    },
+    {
+      "symbol": "WETH",
+      "token": "0x4Dd0D7336E3341BB9F235FcD32DED54C97b05341",
+      "cap": "12000000000000000000"
+    },
+    {
+      "symbol": "WBTC",
+      "token": "0x0A2B07Aa211030583C7A697341947A11391BbEe6",
+      "cap": "45000000"
+    }
+  ]
+}

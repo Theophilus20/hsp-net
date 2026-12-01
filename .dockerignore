@@ -1,0 +1,16 @@
+**/node_modules
+contracts/artifacts
+contracts/cache
+contracts/typechain-types
+dashboard/dist
+agents/.data
+.env
+*.log
+.git
+circuits/build/*.ptau
+circuits/build/*.r1cs
+circuits/build/*.sym
+circuits/build/*_js
+circuits/build/*_0000.zkey
+deployments/local.json
+deployments/*.partial.json
