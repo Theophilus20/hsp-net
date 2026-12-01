@@ -98,8 +98,10 @@ export class Unit {
   scenarioRunning = false;
   state?: RiskStateView;
   /** true when any transacting agent can no longer pay gas — autopilot waits, the owner tops up */
-  lowGas = false;
+  lowGas = false; // true when any agent lacks gas OR the USDC it needs for HSP fees
   gasCheckedAt = 0;
+  index = -1; // this vault's number among its owner's vaults (agent keys derive from it)
+  faucetWarned = false;
   readonly basis = new CostBasis();
   lastExitAt = 0;
 
@@ -420,6 +422,7 @@ export class Society {
     const u = new Unit(t, ids, this.shared, this.bus, hosted, this.strategies.get(t.vault) ?? defaultStrategy(policy && { maxPositionBps: Number(policy.maxPositionBps) }));
     this.units.set(t.vault.toLowerCase(), u);
     log(u.bus, "system", "success", `vault #${t.id} online for ${owner.slice(0, 6)}…${owner.slice(-4)} · ${hosted ? "its own 7-agent set is running" : "self-hosted agents (not run here)"}`);
+    u.index = index;
     if (hosted) void this.sponsor(u, index).catch((e) => log(u.bus, "system", "warn", `agent funding skipped: ${(e as Error).message.slice(0, 120)}`));
   }
 
@@ -435,25 +438,28 @@ export class Society {
       const { pc, dep } = this.shared;
       const d = walletFor(agentKey("deployer", this.network), this.network);
       const local = this.network === "local";
-      const gas = parseEther(local ? "1" : process.env.USER_AGENT_GAS ?? "0.004");
+      const gas = parseEther(local ? "1" : process.env.USER_AGENT_GAS ?? "0.003");
       // never drain the host: the demo vault and the HSP relayer depend on the deployer's balance
       const reserve = parseEther(process.env.SPONSOR_RESERVE ?? "0.003");
-      if (!local && (await pc.getBalance({ address: d.account.address })) < (gas * 17n) / 4n + reserve) {
-        log(u.bus, "system", "warn", "testnet faucet is empty — top up your agents' gas from your vault panel");
-        return;
-      }
       let funded = false;
-      for (const role of ["signal", "risk", "execution", "settlement", "guardian"]) {
-        const want = role === "guardian" ? gas / 4n : gas;
-        if ((await pc.getBalance({ address: u.ids[role].address })) >= want / 2n) continue;
-        await pc.waitForTransactionReceipt({ hash: await d.sendTransaction({ to: u.ids[role].address, value: want, account: d.account, chain: d.chain }) });
-        funded = true;
-      }
+      // 1) fee money first: test USDC is public-mint, so this only costs the host a little gas
       for (const role of ["signal", "execution", "treasury"]) {
         const bal = (await pc.readContract({ address: dep.tokens.USDC.address, abi: abi("MockERC20"), functionName: "balanceOf", args: [u.ids[role].address] })) as bigint;
         if (bal >= parseUnits("100", 6)) continue;
         await pc.waitForTransactionReceipt({ hash: await d.writeContract({ address: dep.tokens.USDC.address, abi: abi("MockERC20"), functionName: "mint", args: [u.ids[role].address, parseUnits("500", 6)], account: d.account, chain: d.chain }) });
         funded = true;
+      }
+      // 2) gas, only while the host keeps its reserve
+      if (!local && (await pc.getBalance({ address: d.account.address })) < (gas * 17n) / 4n + reserve) {
+        if (!u.faucetWarned) log(u.bus, "system", "warn", "testnet faucet is low: click Fund my agents in your vault panel to give them gas");
+        u.faucetWarned = true;
+      } else {
+        for (const role of ["signal", "risk", "execution", "settlement", "guardian"]) {
+          const want = role === "guardian" ? gas / 4n : gas;
+          if ((await pc.getBalance({ address: u.ids[role].address })) >= want / 2n) continue;
+          await pc.waitForTransactionReceipt({ hash: await d.sendTransaction({ to: u.ids[role].address, value: want, account: d.account, chain: d.chain }) });
+          funded = true;
+        }
       }
       u.gasCheckedAt = 0; // re-check right away
       if (funded) {
@@ -622,7 +628,7 @@ export class Society {
     if (!u.hosted) return "error: this vault's agents are self-hosted";
     await this.publishRiskState(u).catch(() => undefined); // fresh NAV: scenario sizes scale to THIS vault
     await this.checkGas(u, true);
-    if (u.lowGas) return "error: agents need gas — top them up from your vault panel";
+    if (u.lowGas) return "error: agents need gas or fee money: click Fund my agents in your vault panel";
     if (u.scenarioRunning) return "busy: another scenario is running";
     u.scenarioRunning = true;
     u.bus.publish("scenario", { name, phase: "start" });
@@ -754,9 +760,14 @@ export class Society {
   async checkGas(u: Unit, force = false) {
     if (!u.hosted || (!force && Date.now() - u.gasCheckedAt < 30_000)) return u.lowGas;
     u.gasCheckedAt = Date.now();
+    const { pc, dep } = this.shared;
     const min = parseEther(process.env.AGENT_MIN_GAS ?? (this.network === "local" ? "0.01" : "0.0004"));
-    const bals = await Promise.all(["signal", "risk", "execution", "settlement"].map((r) => this.shared.pc.getBalance({ address: u.ids[r].address })));
-    u.lowGas = bals.some((b) => b < min);
+    const bals = await Promise.all(["signal", "risk", "execution", "settlement"].map((r) => pc.getBalance({ address: u.ids[r].address })));
+    // HSP fees are paid in USDC: Signal pays the Risk fee, Execution the Settlement fee, Treasury the bounty
+    const fees = await Promise.all(["signal", "execution", "treasury"].map((r) =>
+      pc.readContract({ address: dep.tokens.USDC.address, abi: abi("MockERC20"), functionName: "balanceOf", args: [u.ids[r].address] }) as Promise<bigint>));
+    u.lowGas = bals.some((b) => b < min) || fees.some((f) => f < parseUnits("2", dep.tokens.USDC.decimals));
+    if (u.lowGas && !u.t.demo && this.network !== "hskMainnet" && u.index >= 0) void this.sponsor(u, u.index).catch(() => undefined);
     return u.lowGas;
   }
 

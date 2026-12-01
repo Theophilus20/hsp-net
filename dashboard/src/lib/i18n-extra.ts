@@ -1,5 +1,6 @@
 /** Second batch of UI strings: red team, drawer, stages, gates, roles, journal kinds, panels. */
 export const extraEn = {
+  fundEachTest: "Sends {amt} HSK to each agent that pays gas, plus test USDC for the fees they pay each other.",
   withdrawTooMuch: "Your vault holds {n} USDC. Withdraw that or less (other assets are held as WHSK/WETH/WBTC until sold).",
   obTrust1: "You own the contracts. Only your wallet can withdraw.",
   obTrust2: "Every trade is proven against your limits in zero knowledge.",
@@ -101,8 +102,8 @@ export const extraEn = {
   getTestUsdc: "Get 10,000 test USDC",
   autopilot: "Autopilot",
   agentsGas: "Your agents",
-  topUp: "Top up agent gas",
-  lowGasWarn: "Your agents are out of gas, so autopilot is waiting. Top them up below.",
+  topUp: "Fund my agents",
+  lowGasWarn: "Your agents need gas or fee money, so they are waiting. Click Fund my agents below.",
   useMyKey: "Use my auditor key",
   myKeyLoaded: "Your auditor key is loaded. Switch to Auditor to read your sealed trades.",
   readOnlyVault: "You are viewing someone else's vault. Everything here is read-only.",
@@ -309,6 +310,7 @@ export const extraEn = {
 type Extra = typeof extraEn;
 
 export const extraKo: Extra = {
+  fundEachTest: "가스를 쓰는 각 에이전트에 {amt} HSK를 보내고, 서로 지불하는 수수료용 테스트 USDC도 보냅니다.",
   withdrawTooMuch: "볼트에 USDC가 {n} 있습니다. 그 이하로 인출하세요 (다른 자산은 매도 전까지 WHSK/WETH/WBTC로 보유됩니다).",
   obTrust1: "컨트랙트는 당신 소유입니다. 인출은 당신의 지갑만 할 수 있습니다.",
   obTrust2: "모든 거래는 영지식으로 당신의 한도 준수가 증명됩니다.",
@@ -410,8 +412,8 @@ export const extraKo: Extra = {
   getTestUsdc: "테스트 USDC 10,000 받기",
   autopilot: "자동 운용",
   agentsGas: "내 에이전트",
-  topUp: "에이전트 가스 충전",
-  lowGasWarn: "에이전트의 가스가 부족해 자동 운용이 대기 중입니다. 아래에서 충전하세요.",
+  topUp: "에이전트 자금 충전",
+  lowGasWarn: "에이전트에 가스나 수수료 자금이 부족해 대기 중입니다. 아래의 에이전트 자금 충전을 누르세요.",
   useMyKey: "내 감사 키 사용",
   myKeyLoaded: "감사 키가 로드되었습니다. 감사 모드로 전환해 봉인된 거래를 확인하세요.",
   readOnlyVault: "다른 사람의 볼트를 보고 있습니다. 모든 내용은 읽기 전용입니다.",
@@ -488,6 +490,7 @@ export const extraKo: Extra = {
 };
 
 export const extraZh: Extra = {
+  fundEachTest: "向每个需要支付 Gas 的智能体发送 {amt} HSK，并发送用于相互支付手续费的测试 USDC。",
   withdrawTooMuch: "金库持有 {n} USDC。请提取不超过该数额（其他资产在卖出前以 WHSK/WETH/WBTC 持有）。",
   obTrust1: "合约归你所有，只有你的钱包可以提取。",
   obTrust2: "每笔交易都以零知识证明符合你的限额。",
@@ -589,8 +592,8 @@ export const extraZh: Extra = {
   getTestUsdc: "领取 10,000 测试 USDC",
   autopilot: "自动运行",
   agentsGas: "你的智能体",
-  topUp: "为智能体充值 Gas",
-  lowGasWarn: "你的智能体 Gas 不足，自动运行已暂停等待。请在下方充值。",
+  topUp: "为智能体充值",
+  lowGasWarn: "你的智能体缺少 Gas 或手续费资金，正在等待。请点击下方的“为智能体充值”。",
   useMyKey: "使用我的审计密钥",
   myKeyLoaded: "你的审计密钥已加载。切换到审计视图即可查看密封的交易。",
   readOnlyVault: "你正在查看他人的金库，所有内容均为只读。",
@@ -667,6 +670,7 @@ export const extraZh: Extra = {
 };
 
 export const extraJa: Extra = {
+  fundEachTest: "ガスを使う各エージェントに {amt} HSK を送り、互いに支払う手数料用のテスト USDC も送ります。",
   withdrawTooMuch: "ボールトの USDC は {n} です。それ以下で引き出してください（他の資産は売却まで WHSK/WETH/WBTC で保有されます）。",
   obTrust1: "コントラクトはあなたのものです。引き出せるのはあなたのウォレットだけです。",
   obTrust2: "すべての取引はゼロ知識で上限内であることが証明されます。",
@@ -768,8 +772,8 @@ export const extraJa: Extra = {
   getTestUsdc: "テスト USDC を 10,000 受け取る",
   autopilot: "自動運用",
   agentsGas: "あなたのエージェント",
-  topUp: "エージェントのガスを補充",
-  lowGasWarn: "エージェントのガスが不足しているため、自動運用は待機中です。下で補充してください。",
+  topUp: "エージェントに資金を送る",
+  lowGasWarn: "エージェントのガスか手数料資金が足りないため待機中です。下の「エージェントに資金を送る」を押してください。",
   useMyKey: "自分の監査キーを使う",
   myKeyLoaded: "監査キーを読み込みました。監査ビューに切り替えると封印された取引を確認できます。",
   readOnlyVault: "他の人のボールトを表示しています。すべて読み取り専用です。",

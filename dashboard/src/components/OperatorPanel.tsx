@@ -80,6 +80,15 @@ export function OperatorPanel({ meta, target, risk, explorer, chainId, onChanged
       if (funds && parseEther(funds[r].gas) >= want) continue;
       last = await w.sendValue(a, want);
     }
+    // test networks: agents also need a little USDC to pay each other's HSP fees (sandbox USDC is public-mint)
+    if (testnet && usdc) {
+      for (const r of ["signal", "execution", "treasury"]) {
+        const f = funds?.[r];
+        const a = f?.address ?? (target.agents[r]?.address as Address);
+        if (!a || (f && Number(f.usdc) >= 100)) continue;
+        last = await w.write({ address: usdc, abi: mintAbi, functionName: "mint", args: [a, parseUnits("500", 6)] });
+      }
+    }
     await loadFunds();
     return last;
   });
@@ -164,7 +173,7 @@ export function OperatorPanel({ meta, target, risk, explorer, chainId, onChanged
             <div className="agent-funds">
               {["signal", "risk", "execution", "settlement", "guardian", "treasury"].map((r) => {
                 const f = funds?.[r];
-                const low = GAS_ROLES.includes(r) && f && Number(f.gas) < 0.0004;
+                const low = f && ((GAS_ROLES.includes(r) && Number(f.gas) < 0.0004) || (["signal", "execution", "treasury"].includes(r) && Number(f.usdc) < 2));
                 return (
                   <div key={r} className={low ? "low" : ""}>
                     <span className="cap">{roleLabel(t, r)}</span>
@@ -176,7 +185,7 @@ export function OperatorPanel({ meta, target, risk, explorer, chainId, onChanged
             </div>
             <div className="op-actions">
               <button className="btn" disabled={!!busy} onClick={topUp}>{busy === "topUp" ? "…" : t("topUp")}</button>
-              <span className="pop-note">{t("fundEach", { amt: topUpAmt })}</span>
+              <span className="pop-note">{t(testnet ? "fundEachTest" : "fundEach", { amt: topUpAmt })}</span>
             </div>
           </section>
         )}
